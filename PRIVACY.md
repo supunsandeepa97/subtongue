@@ -6,6 +6,8 @@ Subtongue has no server, account, analytics or advertising. Its authors receive 
 - If you choose another service in Settings: only that service, with your own key.
 - Ollama: nothing leaves your computer.
 
+**Changing your mind.** Settings has a button, "Stop sending captions". It stops at once, in every open tab, and nothing more is sent until you agree again.
+
 The service also sees your internet address, as any website does. Subtongue sends no cookies, Netflix account details or viewing history beyond the title being translated.
 
 **Updates.** While you use it, at most once a day, Subtongue downloads one public text file from GitHub (language guides, names of the free AI models, newest version number). Nothing about you or what you watch is in that request; GitHub sees your internet address, as any website does.
