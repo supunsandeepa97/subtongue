@@ -11,13 +11,14 @@ https.createServer({ key: D('run/k.pem'), cert: D('run/c.pem') }, async (q, r) =
   if (q.method === 'OPTIONS') return send('', 'text/plain');
   if (u.pathname === '/mode') { mode = u.searchParams.get('m'); if (u.searchParams.has('clear')) log = []; return send('ok', 'text/plain'); } if (u.pathname === '/log') return send(JSON.stringify(log), 'application/json');
   if (u.pathname.endsWith('/chat/completions')) {
-    let b = ''; for await (const c of q) b += c; b = JSON.parse(b); const sys = b.messages[0].content, usr = b.messages[1].content, guide = sys.startsWith('You prepare'); log.push({ host: h, model: b.model, auth: q.headers.authorization || '', cookie: q.headers.cookie || '', ref: q.headers.referer || '', guide, usr });
+    let b = ''; for await (const c of q) b += c; b = JSON.parse(b); const sys = b.messages[0].content, usr = b.messages[1].content, guide = sys.startsWith('You prepare'); log.push({ host: h, model: b.model, auth: q.headers.authorization || '', cookie: q.headers.cookie || '', ref: q.headers.referer || '', guide, usr, live: sys.includes('LIVE-NOTE') });
     if (mode === 'busy') return send('{"error":"rate"}', 'application/json', 429, { 'retry-after': '6', 'access-control-expose-headers': 'retry-after' }); if (mode === 'limit') return send('{"error":{"code":"PROMOTION_MODEL_LIMIT_REACHED"}}', 'application/json', 429); if (mode === 'firstdown' && /small/.test(b.model)) return send('{}', 'application/json', 503); if (mode === 'badkey') return send('{"error":"bad key"}', 'application/json', 401);
     r.writeHead(200, { 'content-type': 'text/event-stream', 'access-control-allow-origin': '*' }); const say = t => r.write('data: ' + JSON.stringify({ choices: [{ delta: { content: t } }] }) + '\n\n'), nap = ms => new Promise(f => setTimeout(f, ms));
     if (guide) { await nap(2500); say('Anna=ඇනා\nMarco=මාකෝ\n---\nCHARACTER: Anna - woman, driver, blunt\nFORM: Anna > Marco = ඔයා\nFORM: everyone else = ඔයා'); }
     else { const w = word[/first language is (\w+)/.exec(sys)[1]] || 'x'; say('#1 what it really means\n'); for (const l of usr.split('Translate:\n')[1].split('\n')) { const n = +l.split('|')[0]; if (n === 12) continue; say(n === 20 ? '20|1945!\n' : n === 30 ? '30|हिन्दी\n' : `${n}|${w} ${n}\n`); await nap(40); } }
     r.write('data: [DONE]\n\n'); return r.end();
   }
+  if (u.pathname.endsWith('/live.json')) return send(JSON.stringify({ version: '9.0.0', fast: ['kilo-auto/small', 'kilo-auto/free'], best: ['bad name!'], guides: { si: 'LIVE-NOTE' } }), 'application/json');
   if (h === 'cdn.nflxvideo.net') return send(vtt, 'text/vtt');
   if (u.pathname === '/v.webm') { const b = D('v.webm'), m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ''), a = m ? +m[1] : 0, z = m?.[2] ? +m[2] : b.length - 1; r.writeHead(m ? 206 : 200, { 'content-type': 'video/webm', 'accept-ranges': 'bytes', 'content-length': z - a + 1, ...(m ? { 'content-range': `bytes ${a}-${z}/${b.length}` } : {}) }); return r.end(b.subarray(a, z + 1)); }
   send(page, 'text/html');

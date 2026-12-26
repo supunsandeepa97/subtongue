@@ -15,14 +15,14 @@
     .b{position:absolute;top:22px;right:110px;pointer-events:auto;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:#000a;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
     .b,.p{transition:opacity .15s}
     .p{color-scheme:dark;position:absolute;top:70px;right:40px;width:330px;max-height:calc(100% - 90px);overflow:auto;pointer-events:auto;background:#181818;color:#eee;border-radius:8px;padding:16px;font:14px/1.45 system-ui,sans-serif}
-    .p[hidden]{display:none} .s{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere} .r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+    .p[hidden],.v[hidden]{display:none} .v a{color:#fff} .s{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere} .r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
     .p button,.f{border:0;border-radius:5px;background:#3a3a3a;color:#fff;font:inherit;padding:8px 12px;cursor:pointer} .p button:hover,.f:hover{background:#4a4a4a} .p button:disabled{opacity:.45;cursor:default}
     button:focus-visible,input:focus-visible,.f:focus-within{outline:2px solid #fff;outline-offset:2px} .w[hidden]{display:none} .w{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px} input[type=file]{position:absolute;opacity:0;width:1px;height:1px} input[type=checkbox]{width:18px;height:18px}
   </style><div class="t" dir="auto"></div><button class="b" aria-expanded="false">Subtitles</button>
   <div class="p" role="dialog" aria-label="Translated subtitles" hidden>
     <div class="c"><label class="lb" for="lang">Watch in</label><select id="lang" class="lang"></select><input class="x" placeholder="Type any language" aria-label="Other language" maxlength="40" hidden></div>
     <div class="c first"><p class="h">Before you start</p><p class="q">The captions and title of what you watch are sent to a free AI service (Kilo, which passes them to AI companies) to be translated. They may keep them to improve their services. The service also sees your internet address, as any website does. You can use your own AI key instead in Settings.</p><button class="go">Agree and translate</button></div>
-    <p class="s" role="status"></p><p class="s n"></p>
+    <p class="s" role="status"></p><p class="s n"></p><p class="s v" hidden><span></span> <a target="_blank" rel="noreferrer" href="https://github.com/supunsandeepa97/subtongue/releases/latest">Get it</a></p>
     <div class="w"><button class="ai">Translate</button><label class="f">Load .srt or .zip<input type="file" accept=".srt,.vtt,.zip"></label><button class="set">Settings</button></div>
     <label class="r">Show translation<input type="checkbox" class="on"></label><label class="r">Show original below it<input type="checkbox" class="dual"></label><label class="r">Hide Netflix captions<input type="checkbox" class="cc"></label>
     <div class="r"><span>Timing <b class="o"></b></span><span><button class="e">Earlier</button> <button class="l">Later</button></span></div>
@@ -31,6 +31,7 @@
   const $ = s => root.querySelector(s), txt = $('.t'), btn = $('.b'), pan = $('.p');
   const css = document.createElement('style'); css.textContent = 'html.osubs-hide-cc .player-timedtext,html.osubs-hide-cc .image-based-timed-text{opacity:0!important}'; document.documentElement.append(css);
 
+  const fresh = async () => { const v = (await chrome.storage.local.get('live')).live?.version || '0', [a, b] = [v, chrome.runtime.getManifest().version].map(x => x.split('.').reduce((n, y) => n * 1000 + +y, 0)); if (a > b) { $('.v span').textContent = `Version ${v} is ready.`; $('.v').hidden = false; } };
   const say = s => { $('.s').textContent = s; };
   const ready = () => !!cur?.machine && cur.cues.every(c => c[2]);
   // The chosen language: a code from the list, or a name typed by hand.
@@ -102,7 +103,7 @@
   window.postMessage({ osubs_ask: 1 }, location.origin);
 
   addEventListener('pagehide', () => job?.save());
-  btn.onclick = () => { pan.hidden = !pan.hidden; btn.setAttribute('aria-expanded', String(!pan.hidden)); };
+  btn.onclick = () => { pan.hidden = !pan.hidden; fresh(); btn.setAttribute('aria-expanded', String(!pan.hidden)); };
   $('input[type=file]').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f || !meta) return; if (f.size > 5e6) return say('That file is too large to be a subtitle.'); const my = ++run, m = meta; say('Syncing ' + f.name + '…');
     const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });

@@ -1,1 +1,1 @@
-{ "name": "subtongue", "private": true, "type": "module", "scripts": { "test": "bash test/run.sh a b c" }, "devDependencies": { "playwright-core": "*" } }
+{ "name": "subtongue", "private": true, "type": "module", "scripts": { "test": "bash test/run.sh a b c d" }, "devDependencies": { "playwright-core": "*" } }

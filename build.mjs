@@ -16,3 +16,5 @@ function zip(list) { // plain zip with fixed dates, so the same source always gi
 const make = m => files.map(f => [f, f === 'manifest.json' ? Buffer.from(JSON.stringify(m, null, 2) + '\n') : fs.readFileSync(path.join(X, f))]).concat(['LICENSE', 'NOTICE'].map(f => [f, fs.readFileSync(f)])), v = man.version;
 for (const [f, data] of make(firefox)) { const p = path.join('dist/firefox', f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, data); }
 fs.writeFileSync(`dist/subtongue-${v}.zip`, zip(make(man))); fs.writeFileSync(`dist/subtongue-${v}-firefox.zip`, zip(make(firefox))); console.log('made', fs.readdirSync('dist').join(', '));
+const { allGuides } = await import('./extension/guides.js'), { SERVICES } = await import('./extension/ai.js'); // live.json: what every installed copy picks up by itself once it is on the main branch
+fs.writeFileSync('live.json', JSON.stringify({ version: v, fast: SERVICES.free.fast, best: SERVICES.free.best, guides: allGuides() }, null, 1) + '\n');

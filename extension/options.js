@@ -1,4 +1,5 @@
 import { SERVICES, origin } from './ai.js';
+import { newer } from './live.js';
 const $ = i => document.getElementById(i), { ai = {} } = await chrome.storage.local.get('ai'), all = { service: 'free', keys: {}, models: {}, ...ai };
 $('t').textContent = document.title = chrome.runtime.getManifest().name; $('s').append(...Object.entries(SERVICES).map(([k, v]) => new Option(v.name, k))); $('s').value = all.service;
 const draw = () => { const k = $('s').value, s = SERVICES[k]; $('own').hidden = k === 'free'; $('kb').hidden = !s.key; $('k').value = all.keys[k] || ''; $('d').value = all.models[k] || ''; $('m').textContent = '';
@@ -11,3 +12,5 @@ $('b').onclick = async () => {
   all.service = k; if (k !== 'free') { all.keys[k] = key; all.models[k] = model; } await chrome.storage.local.set({ ai: { ...all, key, model } }); $('m').textContent = `It works, and is saved. “Good morning.” → “${r.text}”`;
 };
 $('c').onclick = async () => { const k = Object.keys(await chrome.storage.local.get(null)).filter(x => /^[mfo]\d/.test(x)); await chrome.storage.local.remove(k); $('c').textContent = 'Deleted'; };
+
+{ const have = chrome.runtime.getManifest().version, { live } = await chrome.storage.local.get('live'), up = live && newer(live.version, have); $('v').textContent = `You have version ${have}${up ? `, version ${live.version} is ready.` : '.'}`; $('up').hidden = $('r').hidden = !up; $('r').onclick = () => chrome.runtime.reload(); }

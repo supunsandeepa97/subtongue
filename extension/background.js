@@ -3,7 +3,8 @@ import { unzip, decode, parse, isEpisode } from './subs.js';
 import { accept, scriptTest } from './langs.js';
 import { chat, SERVICES } from './ai.js';
 import { rules, guideRules, guideText, readGuide, batchText } from './prompts.js';
-const GOOD = 0.5, config = async () => ({ service: 'free', ...(await chrome.storage.local.get('ai')).ai });
+import { loaded, check } from './live.js';
+const GOOD = 0.5, config = async () => (await loaded, { service: 'free', ...(await chrome.storage.local.get('ai')).ai });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 function fit(cues, ref) {
@@ -31,7 +32,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
 // One open port per playing title. Each message is one batch of lines, or the whole script for the character guide.
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'translate' || port.sender?.id !== chrome.runtime.id) return;
-  const c = new AbortController(), post = m => { try { port.postMessage(m); } catch {} }; port.onDisconnect.addListener(() => c.abort());
+  const c = new AbortController(), post = m => { try { port.postMessage(m); } catch {} }; port.onDisconnect.addListener(() => c.abort()); check(); // only runs once the person has agreed and a title plays
   port.onMessage.addListener(async m => {
     if (m.ping) return; const cfg = await config();
     try {

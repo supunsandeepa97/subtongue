@@ -15,3 +15,8 @@ test('language guides', async () => {
   const codes = [...fs.readFileSync(new URL('../extension/guides.js', import.meta.url), 'utf8').matchAll(/^ {2}'?([\w-]+)'?: `/gm)].map(m => m[1]), known = new Set(list().map(x => x.code)); assert.ok(codes.length > 70); for (const c of codes) assert.ok(known.has(c), c);
   assert.ok(rules('Sinhala', 'si').includes(guideFor('si'))); assert.ok(!rules('Klingon', '').includes('About Klingon')); assert.deepEqual(accept('#1 very attractive\n1|uno\n', [[1, 'one']], 'es', true), { 1: 'uno' });
 });
+test('live file: only the expected text is taken', async () => {
+  globalThis.chrome ??= {}; const { clean, newer } = await import('../extension/live.js'), fs = await import('node:fs'); assert.ok(newer('1.10.0', '1.9.9')); assert.ok(!newer('1.1.0', '1.1.0')); assert.equal(clean({}), null); assert.equal(clean('x'), null);
+  const c = clean({ version: '1.2.0', fast: ['a/b:free'], best: ['bad name'], guides: { si: 'ok', '<b>': 'no', fr: 5, de: 'x'.repeat(5000) }, url: 'https://evil.example' }); assert.deepEqual(c, { version: '1.2.0', guides: { si: 'ok' }, fast: ['a/b:free'], best: null });
+  const f = JSON.parse(fs.readFileSync(new URL('../live.json', import.meta.url))), k = clean(f); assert.equal(Object.keys(k.guides).length, Object.keys(f.guides).length); assert.ok(k.fast && k.best);
+});

@@ -91,4 +91,7 @@ Often wrong: winter is සීත කාලේ; "I'm broke" is අතේ සල�
   mn: `Everyday spoken Mongolian in Cyrillic. чи for friends, та for elders and strangers. Not Russian words.`,
   en: `Natural spoken English with contractions, in the tone of the character. Not a word-for-word copy of the original language's sentence order.`
 };
-export const guideFor = code => G[code] || '';
+let extra = {}; // newer notes from live.json
+export const setGuides = g => { extra = g || {}; };
+export const allGuides = () => ({ ...G });
+export const guideFor = code => (Object.hasOwn(extra, code) ? extra[code] : G[code]) || '';

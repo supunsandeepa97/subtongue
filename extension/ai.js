@@ -7,6 +7,7 @@ export const SERVICES = {
   mistral: { name: 'Mistral (your key)', url: 'https://api.mistral.ai/v1', key: true },
   ollama: { name: 'Ollama on this computer', url: 'http://localhost:11434/v1' }
 };
+export const setModels = (fast, best) => { if (fast) SERVICES.free.fast = fast; if (best) SERVICES.free.best = best; };
 export const origin = s => new URL(SERVICES[s].url).origin + '/*';
 const resting = new Map(); // model -> time when it may be tried again
 let limited = 0; // until when the free limit counts as used up
