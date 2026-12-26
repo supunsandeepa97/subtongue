@@ -12,7 +12,7 @@ Watch Netflix in your own language. Subtongue reads the captions Netflix already
 ![Subtongue on the picture, with its panel open](store/screenshot-1.png)
 
 ## Install
-1. Download `subtongue-1.0.0.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
+1. Download `subtongue-1.1.0.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
 2. Open `chrome://extensions` (`brave://extensions`, `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder.
 4. Play something on Netflix, choose your language and press **Agree and translate**.
@@ -32,3 +32,7 @@ Works on netflix.com in Chromium browsers on a computer. The title needs text ca
 
 ## Licence
 MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [PRIVACY](PRIVACY.md). Not made by, or connected with, Netflix or Kilo.
+
+## Make your language better
+
+`extension/guides.js` has a short note for each language: how people really talk, the usual "you", and common mistakes. If a translation sounds wrong in your language, open an issue with the original line and what people would really say, or send a pull request. `node test/quality.mjs` compares rules on made-up dialogue with the real free AI.

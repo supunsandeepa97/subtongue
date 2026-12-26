@@ -10,3 +10,8 @@ test('a late file with other line breaks is moved to the right time', () => {
   const file = ref.filter(() => rnd() > 0.15).map(([a, b, s]) => [a + 3.2 + (rnd() - 0.5) * 0.3, b + 3.2, s]), r = align(file, ref), when = new Map(ref.map(c => [c[2], c[0]]));
   assert.ok(r.confidence > 0.7, 'confidence ' + r.confidence); const good = r.cues.filter(c => Math.abs(c[0] - when.get(c[2])) < 0.5).length; assert.ok(good > file.length * 0.9, `${good} of ${file.length}`);
 });
+test('language guides', async () => {
+  const { guideFor } = await import('../extension/guides.js'), { rules } = await import('../extension/prompts.js'), fs = await import('node:fs');
+  const codes = [...fs.readFileSync(new URL('../extension/guides.js', import.meta.url), 'utf8').matchAll(/^ {2}'?([\w-]+)'?: `/gm)].map(m => m[1]), known = new Set(list().map(x => x.code)); assert.ok(codes.length > 70); for (const c of codes) assert.ok(known.has(c), c);
+  assert.ok(rules('Sinhala', 'si').includes(guideFor('si'))); assert.ok(!rules('Klingon', '').includes('About Klingon')); assert.deepEqual(accept('#1 very attractive\n1|uno\n', [[1, 'one']], 'es', true), { 1: 'uno' });
+});

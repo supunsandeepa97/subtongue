@@ -56,7 +56,7 @@
     const mine = cur = track(u, j.done), total = () => Object.keys(j.done).length, at = () => video()?.currentTime || 0;
     j.save = () => { if (total()) chrome.storage.local.set({ [key]: { n: u.length, from: lang, done: j.done, names: j.names, guide: j.guide } }); };
     const keep = () => { j.saver ??= setTimeout(() => { j.saver = null; j.save(); }, 800); }, tail = () => ` (${total()} of ${u.length} lines, machine translation)`;
-    j.status = () => { if (j.until > Date.now()) return say(`The free AI is busy. Trying again in ${Math.ceil((j.until - Date.now()) / 1000)} s; the original captions stay on.` + tail());
+    j.status = () => { if (j.until > Date.now()) return say(j.limit ? `The free limit for your internet connection is used up for now. It carries on by itself, next try in ${Math.ceil((j.until - Date.now()) / 60000)} min. To avoid waiting, add your own free key in Settings.` + tail() : `The free AI is busy. Trying again in ${Math.ceil((j.until - Date.now()) / 1000)} s; the original captions stay on.` + tail());
       const n = u.findIndex((x, i) => x[1] > at() && !(i in j.done) && ((j.tries[i] || 0) < 3 || j.busy.has(i))), end = n < 0 ? u[u.length - 1][1] : u[n][0];
       say((n >= 0 && end <= at() + 1 ? 'Translating this scene. The original shows until it is ready, so keep watching.' : `Playing in ${to.name}, ready up to ${clock(end)}. The rest is translated while you watch.`) + tail()); };
     const open = () => { j.port = chrome.runtime.connect({ name: 'translate' }); j.port.onMessage.addListener(got); j.port.onDisconnect.addListener(() => { if (job === j) { j.busy.clear(); j.asking = false; j.port = null; j.until = Math.max(j.until, Date.now() + 3000); } }); };
@@ -69,7 +69,7 @@
         const size = urgent ? (j.busy.size ? 20 : 8) : 40, list = []; for (let n = first; n < u.length && list.length < size && free(n) && u[n][0] < now + AHEAD + 120; n++) list.push(n);
         const b = j.seq++; for (const n of list) { j.busy.set(n, b); j.tries[n] = (j.tries[n] || 0) + 1; }
         const before = []; for (let n = Math.max(0, first - 8); n < first; n++) before.push(u[n][2] + (j.done[n] ? ' = ' + j.done[n] : ''));
-        j.port.postMessage({ id: b, lang: to, title: meta.title, names: j.names || {}, guide: j.guide || '', who: list.filter(n => u[n][3]).map(n => [n, u[n][3]]), before, fast: urgent, lines: list.map(n => [n, u[n][2]]) });
+        j.port.postMessage({ id: b, lang: to, title: meta.title, names: j.names || {}, guide: j.guide || '', who: list.filter(n => u[n][3]).map(n => [n, u[n][3]]), before, lines: list.map(n => [n, u[n][2]]) });
       }
       if (!j.guide && !j.asking && !j.noGuide && u.length > 30) { j.asking = true; j.port.postMessage({ id: 0, lang: to, title: meta.title, script: u.map(line) }); }
     };
@@ -79,7 +79,7 @@
       for (const n in m.lines) if (!(n in j.done)) { j.done[n] = m.lines[n]; mine.cues[n][2] = br(m.lines[n]); } if (m.lines) keep(); if (m.part) return j.status();
       let miss = false; for (const [n, b] of j.busy) if (b === m.id) { j.busy.delete(n); if (!(n in j.done)) { if (m.error || miss) j.tries[n]--; miss = true; } } // only the first missing line uses up a try
       if (m.final) { stop(); if (!total() && cur === mine) cur = null; say(m.error); return refresh(); }
-      if (m.error) j.until = Date.now() + 1000 * Math.min(900, m.wait || 10);
+      if (m.error) j.limit = m.limit; if (m.error) j.until = Date.now() + 1000 * Math.min(900, m.wait || 10);
       if (total() === u.length) { stop(); return show(mine); } j.status(); next();
     };
     if (total() === u.length) { j.port = { disconnect() {} }; return show(mine); }

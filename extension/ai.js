@@ -9,6 +9,7 @@ export const SERVICES = {
 };
 export const origin = s => new URL(SERVICES[s].url).origin + '/*';
 const resting = new Map(); // model -> time when it may be tried again
+let limited = 0; // until when the free limit counts as used up
 export class Busy extends Error { constructor(wait) { super('busy'); this.wait = wait; } }
 
 async function once(url, key, body, signal, onText) {
@@ -34,9 +35,10 @@ export async function chat(cfg, { system, user, fast, signal, onText, check }) {
       if (signal?.aborted) throw e; last = e;
       if (s.key && (e.status === 401 || e.status === 403 || (e.status === 400 && /key/i.test(e.message)))) { const x = new Error('Your key was refused. Check it in Settings.'); x.final = true; throw x; }
       if (e.status === 404 && models.length === 1) { const x = new Error(`The model "${model}" was not found. Check it in Settings.`); x.final = true; throw x; }
+      if (e.status === 429 && /LIMIT_REACHED/.test(e.message)) { for (const m of models) resting.set(s.url + m, Date.now() + 180000); limited = Date.now() + 180000; const b = new Busy(180); b.limit = true; throw b; } // one hourly limit for all free models: asking the others only uses it up
       resting.set(id, Date.now() + 1000 * Math.min(900, e.after || (e.status === 429 ? 60 : e.status ? 30 : 8)));
     }
   }
   if (poor !== undefined) return poor;
-  const wait = Math.max(5, Math.ceil((Math.min(...models.map(m => resting.get(s.url + m) || 0)) - Date.now()) / 1000)); const b = new Busy(wait); b.cause = last; throw b;
+  const wait = Math.max(5, Math.ceil((Math.min(...models.map(m => resting.get(s.url + m) || 0)) - Date.now()) / 1000)); const b = new Busy(wait); b.cause = last; b.limit = limited > Date.now(); throw b;
 }

@@ -21,7 +21,7 @@ const actions = {
     await chrome.storage.local.set({ ['f' + meta.id]: best }); return { best };
   },
   async options() { await chrome.runtime.openOptionsPage(); return {}; },
-  async test({ ai }) { const t = await chat({ service: 'free', ...ai }, { system: rules('Spanish'), user: 'Translate:\n1|Good morning.', fast: true, check: x => accept(x, [[1, 'Good morning.']], 'es', true)[1] }); const text = accept(t, [[1, 'Good morning.']], 'es', true)[1]; return text ? { text } : { error: 'This model did not follow the format. Try another model.' }; }
+  async test({ ai }) { const t = await chat({ service: 'free', ...ai }, { system: rules('Spanish', 'es'), user: 'Translate:\n1|Good morning.', fast: true, check: x => accept(x, [[1, 'Good morning.']], 'es', true)[1] }); const text = accept(t, [[1, 'Good morning.']], 'es', true)[1]; return text ? { text } : { error: 'This model did not follow the format. Try another model.' }; }
 };
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !Object.hasOwn(actions, m?.do)) return;
@@ -37,8 +37,8 @@ chrome.runtime.onConnect.addListener(port => {
     try {
       if (m.script) { const t = await chat(cfg, { system: guideRules(m.lang.name), user: guideText(m), signal: c.signal, check: readGuide }); return post({ id: 0, ...readGuide(t) }); }
       let sent = 0; const some = t => { const l = accept(t, m.lines, m.lang.code, false), n = Object.keys(l).length; if (n > sent) { sent = n; post({ id: m.id, part: true, lines: l }); } };
-      const t = await chat(cfg, { system: rules(m.lang.name), user: batchText(m), fast: m.fast, signal: c.signal, onText: some, check: x => Object.keys(accept(x, m.lines, m.lang.code, true)).length > 0 });
+      const t = await chat(cfg, { system: rules(m.lang.name, m.lang.code), user: batchText(m), fast: true, signal: c.signal, onText: some, check: x => Object.keys(accept(x, m.lines, m.lang.code, true)).length > 0 });
       post({ id: m.id, lines: accept(t, m.lines, m.lang.code, true) });
-    } catch (e) { if (!c.signal.aborted) post({ id: m.id, error: e.message, wait: e.wait || 0, final: !!e.final }); }
+    } catch (e) { if (!c.signal.aborted) post({ id: m.id, error: e.message, wait: e.wait || 0, limit: !!e.limit, final: !!e.final }); }
   });
 });
