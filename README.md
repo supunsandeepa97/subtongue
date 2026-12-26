@@ -28,7 +28,7 @@ Machine translation makes mistakes, and quality differs between languages.
 Works on netflix.com in Chromium browsers on a computer. The title needs text captions. Netflix can change its page at any time and break this. It does not unlock, download or copy video.
 
 ## Test
-`npm i`, then `BROWSER="/path/to/browser" npm test`. Uses a mock Netflix page, a mock AI and made-up dialogue. `bash test/run.sh live` uses the real free AI.
+`npm i`, then `BROWSER="/path/to/browser" npm test`. For Firefox: `node build.mjs`, then `FIREFOX=... GECKODRIVER=... node test/firefox.mjs`. Uses a mock Netflix page, a mock AI and made-up dialogue. `bash test/run.sh live` uses the real free AI.
 
 ## Licence
 MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [PRIVACY](PRIVACY.md). Not made by, or connected with, Netflix or Kilo.
