@@ -1,0 +1,34 @@
+<img src="logo/logo.svg" width="96" alt="">
+
+# Subtongue
+Watch Netflix in your own language. Subtongue reads the captions Netflix already offers, translates them with AI while you watch, and shows them on the picture. Free, open source, no account, no key.
+
+- Over 140 languages in the list, or type any other
+- Starts within seconds; the rest is translated while you watch, about 20 minutes ahead
+- Reads the whole script first to learn who is who, so names and politeness stay the same
+- Show the original line below, change size, position and timing, or load your own `.srt` / `.zip`
+- Finished lines are saved only on your computer
+
+![Subtongue on the picture, with its panel open](store/screenshot-1.png)
+
+## Install
+1. Download `subtongue-1.0.0.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
+2. Open `chrome://extensions` (`brave://extensions`, `edge://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
+4. Play something on Netflix, choose your language and press **Agree and translate**.
+
+Keys: `[` earlier, `]` later, `h` show or hide.
+
+## The AI
+The default is [Kilo's gateway](https://kilo.ai/docs/gateway/authentication), which allows its free models to be used without an account. It is shared and limited per internet address, so it can be busy; Subtongue then waits and carries on by itself. In Settings you can use your own Gemini, Groq, OpenRouter or Mistral key, or Ollama on your own computer. There are no keys in this code.
+
+Machine translation makes mistakes, and quality differs between languages.
+
+## Limits
+Works on netflix.com in Chromium browsers on a computer. The title needs text captions. Netflix can change its page at any time and break this. It does not unlock, download or copy video.
+
+## Test
+`npm i`, then `BROWSER="/path/to/browser" npm test`. Uses a mock Netflix page, a mock AI and made-up dialogue. `bash test/run.sh live` uses the real free AI.
+
+## Licence
+MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [PRIVACY](PRIVACY.md). Not made by, or connected with, Netflix or Kilo.
