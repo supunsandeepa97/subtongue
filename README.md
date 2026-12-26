@@ -12,6 +12,10 @@ Watch Netflix in your own language. Subtongue reads the captions Netflix already
 ![Subtongue on the picture, with its panel open](store/screenshot-1.png)
 
 ## Install
+### Firefox (140 or newer, on a computer)
+Open [this link](https://github.com/supunsandeepa97/subtongue/releases/latest/download/subtongue-firefox.xpi) in Firefox and choose **Continue to Installation**, then **Add**. It updates by itself.
+
+### Chrome, Brave, Edge, Opera, Vivaldi
 1. Download `subtongue-1.1.0.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
 2. Open `chrome://extensions` (`brave://extensions`, `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder.
@@ -20,7 +24,7 @@ Watch Netflix in your own language. Subtongue reads the captions Netflix already
 Keys: `[` earlier, `]` later, `h` show or hide.
 
 ## Updates
-Language guides and the list of free AI models update by themselves from this page, at most once a day. Browsers do not let extensions from outside their store replace their own program files, so for a full new version Subtongue shows a notice: download the ZIP, unzip it over the same folder, and press **Reload** in Settings. Your settings and finished translations stay.
+Language guides and the list of free AI models update by themselves from this page, at most once a day. Firefox installs full new versions by itself too. Chromium browsers do not let extensions from outside their store replace their own program files, so in Chrome, Brave and the like Subtongue shows a notice for a full new version: download the ZIP, unzip it over the same folder, and press **Reload** in Settings. Your settings and finished translations stay.
 
 ## The AI
 The default is [Kilo's gateway](https://kilo.ai/docs/gateway/authentication), which allows its free models to be used without an account. It is shared and limited per internet address, so it can be busy; Subtongue then waits and carries on by itself. In Settings you can use your own Gemini, Groq, OpenRouter or Mistral key, or Ollama on your own computer. There are no keys in this code.
@@ -28,7 +32,7 @@ The default is [Kilo's gateway](https://kilo.ai/docs/gateway/authentication), wh
 Machine translation makes mistakes, and quality differs between languages.
 
 ## Limits
-Works on netflix.com in Chromium browsers on a computer. A Firefox version (140 or newer) builds from the same code with `node build.mjs`; until it is signed by Mozilla, Firefox only loads it until the next restart. The title needs text captions. Netflix can change its page at any time and break this. It does not unlock, download or copy video.
+Works on netflix.com in Firefox and Chromium browsers on a computer. The title needs text captions. Netflix can change its page at any time and break this. It does not unlock, download or copy video.
 
 ## Test
 `npm i`, then `BROWSER="/path/to/browser" npm test`. For Firefox: `node build.mjs`, then `FIREFOX=... GECKODRIVER=... node test/firefox.mjs`. Uses a mock Netflix page, a mock AI and made-up dialogue. `bash test/run.sh live` uses the real free AI.

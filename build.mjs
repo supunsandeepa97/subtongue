@@ -21,6 +21,6 @@ fs.writeFileSync('live.json', JSON.stringify({ version: v, fast: SERVICES.free.f
 // updates.json: Firefox looks here for new versions. Give the signed file from Mozilla to announce it: node build.mjs path/to/signed.xpi
 const signed = process.argv[2], id = firefox.browser_specific_settings.gecko.id;
 if (signed) {
-  const { createHash } = await import('node:crypto'), name = `subtongue-${v}.xpi`, data = fs.readFileSync(signed); fs.writeFileSync('dist/' + name, data);
+  const { createHash } = await import('node:crypto'), name = `subtongue-${v}.xpi`, data = fs.readFileSync(signed); fs.writeFileSync('dist/' + name, data); fs.writeFileSync('dist/subtongue-firefox.xpi', data); // the second name is the fixed install link
   fs.writeFileSync('updates.json', JSON.stringify({ addons: { [id]: { updates: [{ version: v, update_link: `https://github.com/supunsandeepa97/subtongue/releases/download/v${v}/${name}`, update_hash: 'sha256:' + createHash('sha256').update(data).digest('hex') }] } } }, null, 2) + '\n');
 } else if (!fs.existsSync('updates.json')) fs.writeFileSync('updates.json', JSON.stringify({ addons: { [id]: { updates: [] } } }, null, 2) + '\n');
