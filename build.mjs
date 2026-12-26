@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
 const X = 'extension', files = fs.readdirSync(X, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => fs.statSync(path.join(X, f)).isFile()).sort();
 const man = JSON.parse(fs.readFileSync(X + '/manifest.json', 'utf8')), { minimum_chrome_version, background, ...rest } = man;
-const firefox = { ...rest, background: { scripts: [background.service_worker], type: 'module' }, browser_specific_settings: { gecko: { id: '{1cd4c494-fb57-43c0-9575-248a391157d7}', strict_min_version: '140.0', data_collection_permissions: { required: ['websiteContent'] } } } };
+const firefox = { ...rest, background: { scripts: [background.service_worker], type: 'module' }, browser_specific_settings: { gecko: { id: '{1cd4c494-fb57-43c0-9575-248a391157d7}', strict_min_version: '140.0', update_url: 'https://raw.githubusercontent.com/supunsandeepa97/subtongue/main/updates.json', data_collection_permissions: { required: ['websiteContent'] } } } };
 function zip(list) { // plain zip with fixed dates, so the same source always gives the same file
   const parts = [], dir = []; let at = 0;
   for (const [name, data] of list) {
@@ -18,3 +18,9 @@ for (const [f, data] of make(firefox)) { const p = path.join('dist/firefox', f);
 fs.writeFileSync(`dist/subtongue-${v}.zip`, zip(make(man))); fs.writeFileSync(`dist/subtongue-${v}-firefox.zip`, zip(make(firefox))); console.log('made', fs.readdirSync('dist').join(', '));
 const { allGuides } = await import('./extension/guides.js'), { SERVICES } = await import('./extension/ai.js'); // live.json: what every installed copy picks up by itself once it is on the main branch
 fs.writeFileSync('live.json', JSON.stringify({ version: v, fast: SERVICES.free.fast, best: SERVICES.free.best, guides: allGuides() }, null, 1) + '\n');
+// updates.json: Firefox looks here for new versions. Give the signed file from Mozilla to announce it: node build.mjs path/to/signed.xpi
+const signed = process.argv[2], id = firefox.browser_specific_settings.gecko.id;
+if (signed) {
+  const { createHash } = await import('node:crypto'), name = `subtongue-${v}.xpi`, data = fs.readFileSync(signed); fs.writeFileSync('dist/' + name, data);
+  fs.writeFileSync('updates.json', JSON.stringify({ addons: { [id]: { updates: [{ version: v, update_link: `https://github.com/supunsandeepa97/subtongue/releases/download/v${v}/${name}`, update_hash: 'sha256:' + createHash('sha256').update(data).digest('hex') }] } } }, null, 2) + '\n');
+} else if (!fs.existsSync('updates.json')) fs.writeFileSync('updates.json', JSON.stringify({ addons: { [id]: { updates: [] } } }, null, 2) + '\n');

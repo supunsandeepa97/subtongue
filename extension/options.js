@@ -13,4 +13,4 @@ $('b').onclick = async () => {
 };
 $('c').onclick = async () => { const k = Object.keys(await chrome.storage.local.get(null)).filter(x => /^[mfo]\d/.test(x)); await chrome.storage.local.remove(k); $('c').textContent = 'Deleted'; };
 
-{ const have = chrome.runtime.getManifest().version, { live } = await chrome.storage.local.get('live'), up = live && newer(live.version, have); $('v').textContent = `You have version ${have}${up ? `, version ${live.version} is ready.` : '.'}`; $('up').hidden = $('r').hidden = !up; $('r').onclick = () => chrome.runtime.reload(); }
+{ const have = chrome.runtime.getManifest().version, { live } = await chrome.storage.local.get('live'), up = !chrome.runtime.getManifest().browser_specific_settings && live && newer(live.version, have); $('v').textContent = `You have version ${have}${up ? `, version ${live.version} is ready.` : '.'}`; $('up').hidden = $('r').hidden = !up; $('r').onclick = () => chrome.runtime.reload(); }

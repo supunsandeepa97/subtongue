@@ -31,7 +31,7 @@
   const $ = s => root.querySelector(s), txt = $('.t'), btn = $('.b'), pan = $('.p');
   const css = document.createElement('style'); css.textContent = 'html.osubs-hide-cc .player-timedtext,html.osubs-hide-cc .image-based-timed-text{opacity:0!important}'; document.documentElement.append(css);
 
-  const fresh = async () => { const v = (await chrome.storage.local.get('live')).live?.version || '0', [a, b] = [v, chrome.runtime.getManifest().version].map(x => x.split('.').reduce((n, y) => n * 1000 + +y, 0)); if (a > b) { $('.v span').textContent = `Version ${v} is ready.`; $('.v').hidden = false; } };
+  const fresh = async () => { if (chrome.runtime.getManifest().browser_specific_settings) return; /* Firefox updates it by itself */ const v = (await chrome.storage.local.get('live')).live?.version || '0', [a, b] = [v, chrome.runtime.getManifest().version].map(x => x.split('.').reduce((n, y) => n * 1000 + +y, 0)); if (a > b) { $('.v span').textContent = `Version ${v} is ready.`; $('.v').hidden = false; } };
   const say = s => { $('.s').textContent = s; };
   const ready = () => !!cur?.machine && cur.cues.every(c => c[2]);
   // The chosen language: a code from the list, or a name typed by hand.
