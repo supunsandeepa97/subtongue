@@ -3,9 +3,9 @@
     "{1cd4c494-fb57-43c0-9575-248a391157d7}": {
       "updates": [
         {
-          "version": "1.1.0",
-          "update_link": "https://github.com/supunsandeepa97/subtongue/releases/download/v1.1.0/subtongue-1.1.0.xpi",
-          "update_hash": "sha256:9b8cb918ec34ac1ae0db076c55bbcfbb11b813015c3e0654c235076c18e77f0f"
+          "version": "1.1.1",
+          "update_link": "https://github.com/supunsandeepa97/subtongue/releases/download/v1.1.1/subtongue-1.1.1.xpi",
+          "update_hash": "sha256:a15d6622b8c8488189e229aee4b83eb7701455e72d6013f330ce5fcc3ced475d"
         }
       ]
     }

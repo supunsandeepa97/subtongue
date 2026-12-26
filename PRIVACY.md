@@ -6,7 +6,7 @@ Subtongue has no server, account, analytics or advertising. Its authors receive 
 - If you choose another service in Settings: only that service, with your own key.
 - Ollama: nothing leaves your computer.
 
-**Changing your mind.** From version 1.1.1, Settings has a button, "Stop sending captions". It stops at once, in every open tab, and nothing more is sent until you agree again. In 1.1.0 (the current Firefox version), disable or remove the extension to stop.
+**Changing your mind.** From version 1.1.1, Settings has a button, "Stop sending captions". It stops at once, in every open tab, and nothing more is sent until you agree again. In older versions, disable or remove the extension to stop.
 
 The service also sees your internet address, as any website does. Subtongue sends no cookies, Netflix account details or viewing history beyond the title being translated.
 
