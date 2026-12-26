@@ -37,7 +37,7 @@ chrome.runtime.onConnect.addListener(port => {
     try {
       if (m.script) { const t = await chat(cfg, { system: guideRules(m.lang.name), user: guideText(m), signal: c.signal, check: readGuide }); return post({ id: 0, ...readGuide(t) }); }
       let sent = 0; const some = t => { const l = accept(t, m.lines, m.lang.code, false), n = Object.keys(l).length; if (n > sent) { sent = n; post({ id: m.id, part: true, lines: l }); } };
-      const t = await chat(cfg, { system: rules(m.lang.name, m.lang.code), user: batchText(m), fast: true, signal: c.signal, onText: some, check: x => Object.keys(accept(x, m.lines, m.lang.code, true)).length > 0 });
+      const t = await chat(cfg, { system: rules(m.lang.name, m.lang.code, m.lines.length < 10), user: batchText(m), fast: true, signal: c.signal, onText: some, check: x => Object.keys(accept(x, m.lines, m.lang.code, true)).length > 0 });
       post({ id: m.id, lines: accept(t, m.lines, m.lang.code, true) });
     } catch (e) { if (!c.signal.aborted) post({ id: m.id, error: e.message, wait: e.wait || 0, limit: !!e.limit, final: !!e.final }); }
   });

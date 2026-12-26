@@ -157,5 +157,6 @@ export function scriptTest(code) {
 export function accept(text, lines, code, final) {
   const want = new Map(lines), got = new Map(), t = final ? text : text.slice(0, text.lastIndexOf('\n') + 1), good = scriptTest(code);
   for (const l of t.split('\n')) { const m = /^\s*(\d+)\s*\|\s*(.+?)\s*$/.exec(l); if (m && want.has(+m[1]) && !got.has(+m[1])) got.set(+m[1], m[2]); }
-  const out = {}; for (const [n, src] of lines) { const x = got.get(n); if (x === undefined) break; if (x.length < 400 && good(x, src)) out[n] = x; } return out;
+  // A model that merges two lines and counts on ends early, so its later lines may be shifted: stop at the gap. If the last line is there, the numbers were kept and only the skipped line is missing.
+  const kept = final && got.has(lines[lines.length - 1][0]), out = {}; for (const [n, src] of lines) { const x = got.get(n); if (x === undefined) { if (kept) continue; break; } if (x.length < 400 && good(x, src)) out[n] = x; } return out;
 }

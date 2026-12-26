@@ -43,8 +43,8 @@
   const setOff = v => { off = Math.round(v * 100) / 100; if (meta) chrome.storage.local.set({ [offKey()]: off }); refresh(); };
   const show = b => { stop(); cur = b; say((b.machine ? 'All lines are translated (machine translation).' : b.synced ? `Your file is on and matched to this title (${Math.round(b.confidence * 100)}% of lines confirmed).` : 'Your file is on with its own timing. Use Earlier / Later if it is off.') + (b.name ? `\n${b.name}` : '')); refresh(); };
 
-  // ---- Translate the captions, nearest scene first, about 20 minutes ahead ----
-  const AHEAD = 1200, video = () => document.querySelector('video'), clock = t => new Date(Math.max(0, t) * 1000).toISOString().slice(11, 19), br = t => t.replace(/ \/ /g, '\n');
+  // ---- Translate the captions, nearest scene first, in few large requests because the free AI counts requests: when under 10 minutes are ready, the next 120 lines are asked for ----
+  const REFILL = 600, AHEAD = 1800, BLOCK = 120, video = () => document.querySelector('video'), clock = t => new Date(Math.max(0, t) * 1000).toISOString().slice(11, 19), br = t => t.replace(/ \/ /g, '\n');
   function stop() { if (!job) return; const j = job; job = null; clearInterval(j.timer); clearTimeout(j.saver); j.save(); try { j.port.disconnect(); } catch {} }
   const track = (u, done) => ({ name: '', machine: true, cues: u.map((x, n) => [x[0], x[1], br(done[n] || ''), br(x[2])]) }), store = () => 'm' + meta.id + '-' + target().key;
   async function translate() {
@@ -64,9 +64,9 @@
       if (job !== j) return; if (!chrome.runtime?.id) return stop(); if (j.until > Date.now() || !navigator.onLine) return; if (!j.port) open();
       const now = at() - 1, free = n => !(n in j.done) && !j.busy.has(n) && (j.tries[n] || 0) < 3;
       for (;;) {
-        const first = u.findIndex((x, n) => x[1] >= now && x[0] < now + AHEAD && free(n)); if (first < 0) break;
+        const first = u.findIndex((x, n) => x[1] >= now && x[0] < now + REFILL && free(n)); if (first < 0) break;
         const urgent = u[first][0] < now + 45, running = new Set(j.busy.values()).size; if (running >= (urgent ? 3 : 2) || (!urgent && !j.guide && Date.now() < j.guideBy)) break; // one place stays free for a jump; later scenes wait for the character guide
-        const size = urgent ? (j.busy.size ? 20 : 8) : 40, list = []; for (let n = first; n < u.length && list.length < size && free(n) && u[n][0] < now + AHEAD + 120; n++) list.push(n);
+        const size = urgent ? (j.busy.size ? 20 : 8) : BLOCK, list = []; for (let n = first; n < u.length && list.length < size && u[n][0] < now + AHEAD; n++) if (free(n)) list.push(n); // a skipped line is asked for again together with new ones
         const b = j.seq++; for (const n of list) { j.busy.set(n, b); j.tries[n] = (j.tries[n] || 0) + 1; }
         const before = []; for (let n = Math.max(0, first - 8); n < first; n++) before.push(u[n][2] + (j.done[n] ? ' = ' + j.done[n] : ''));
         j.port.postMessage({ id: b, lang: to, title: meta.title, names: j.names || {}, guide: j.guide || '', who: list.filter(n => u[n][3]).map(n => [n, u[n][3]]), before, lines: list.map(n => [n, u[n][2]]) });

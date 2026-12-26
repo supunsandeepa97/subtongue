@@ -13,7 +13,7 @@ let limited = 0; // until when the free limit counts as used up
 export class Busy extends Error { constructor(wait) { super('busy'); this.wait = wait; } }
 
 async function once(url, key, body, signal, onText) {
-  const c = new AbortController(), stop = () => c.abort(); signal?.addEventListener('abort', stop); let timer = setTimeout(stop, 40000); const end = setTimeout(stop, 150000);
+  const c = new AbortController(), stop = () => c.abort(); signal?.addEventListener('abort', stop); let timer = setTimeout(stop, 40000); const end = setTimeout(stop, 300000);
   try {
     const r = await fetch(url + '/chat/completions', { method: 'POST', signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'content-type': 'application/json', ...(key ? { authorization: 'Bearer ' + key } : {}) }, body: JSON.stringify(body) });
     if (!r.ok) { const e = new Error((await r.text()).slice(0, 200)); e.status = r.status; e.after = +r.headers.get('retry-after') || 0; throw e; }
