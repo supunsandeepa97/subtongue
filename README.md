@@ -16,7 +16,7 @@ Watch Netflix in your own language. Subtongue reads the captions Netflix already
 Open [this link](https://github.com/supunsandeepa97/subtongue/releases/latest/download/subtongue-firefox.xpi) in Firefox and choose **Continue to Installation**, then **Add**. It updates by itself.
 
 ### Chrome, Brave, Edge, Opera, Vivaldi
-1. Download `subtongue-1.1.0.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
+1. Download `subtongue-1.1.1.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
 2. Open `chrome://extensions` (`brave://extensions`, `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder.
 4. Play something on Netflix, choose your language and press **Agree and translate**.
