@@ -25,7 +25,7 @@ The default is [Kilo's gateway](https://kilo.ai/docs/gateway/authentication), wh
 Machine translation makes mistakes, and quality differs between languages.
 
 ## Limits
-Works on netflix.com in Chromium browsers on a computer. The title needs text captions. Netflix can change its page at any time and break this. It does not unlock, download or copy video.
+Works on netflix.com in Chromium browsers on a computer. A Firefox version (140 or newer) builds from the same code with `node build.mjs`; until it is signed by Mozilla, Firefox only loads it until the next restart. The title needs text captions. Netflix can change its page at any time and break this. It does not unlock, download or copy video.
 
 ## Test
 `npm i`, then `BROWSER="/path/to/browser" npm test`. For Firefox: `node build.mjs`, then `FIREFOX=... GECKODRIVER=... node test/firefox.mjs`. Uses a mock Netflix page, a mock AI and made-up dialogue. `bash test/run.sh live` uses the real free AI.
