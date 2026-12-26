@@ -9,7 +9,7 @@ const q = s => js(`return document.querySelector('#osubs-host').shadowRoot.query
 try {
   await nap(1500); const p = { proxyType: 'manual', sslProxy: '127.0.0.1:' + PROXY, httpProxy: '127.0.0.1:' + PROXY };
   const s = await wd('POST', '/session', { capabilities: { alwaysMatch: { acceptInsecureCerts: true, proxy: p, 'moz:firefoxOptions': { binary: process.env.FIREFOX, args: ['-headless', '--width=1280', '--height=720'], prefs: { 'media.autoplay.default': 0 } } } } }); S = '/session/' + s.sessionId; console.log('Firefox', s.capabilities.browserVersion);
-  await wd('POST', '/moz/addon/install', { path: path.join(H, '../dist/firefox'), temporary: true }); ok('add-on loads', true);
+  await wd('POST', '/moz/addon/install', process.env.XPI ? { path: path.resolve(process.env.XPI), temporary: false } : { path: path.join(H, '../dist/firefox'), temporary: true }); ok('add-on loads', true);
   await wd('POST', '/url', { url: 'https://www.netflix.com/watch/1' }); ok('asks before sending anything', await until(() => js(`return document.querySelector('#osubs-host').shadowRoot.querySelector('.go').offsetHeight > 0`))); await nap(1000); ok('nothing sent before agreeing', (await log()).length === 0);
   const t0 = Date.now(); await js(`const r = document.querySelector('#osubs-host').shadowRoot, l = r.querySelector('.lang'); l.value = 'si'; l.dispatchEvent(new Event('change', { bubbles: true })); r.querySelector('.go').click()`);
   ok('first line shows', await until(async () => (await at(2)) === 'පරිවර්තනය 0'), ((Date.now() - t0) / 1000).toFixed(1) + ' s'); ok('Netflix captions hidden', await js(`return getComputedStyle(document.querySelector('.player-timedtext')).opacity`) === '0');

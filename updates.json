@@ -1,7 +1,13 @@
 {
   "addons": {
     "{1cd4c494-fb57-43c0-9575-248a391157d7}": {
-      "updates": []
+      "updates": [
+        {
+          "version": "1.1.0",
+          "update_link": "https://github.com/supunsandeepa97/subtongue/releases/download/v1.1.0/subtongue-1.1.0.xpi",
+          "update_hash": "sha256:9b8cb918ec34ac1ae0db076c55bbcfbb11b813015c3e0654c235076c18e77f0f"
+        }
+      ]
     }
   }
 }
