@@ -2,7 +2,7 @@
 // The JSON hook approach follows Subadub (MIT, github.com/rsimmons/subadub).
 (() => {
   const VTT = 'webvtt-lssdh-ios8', KNOWN = new Set(['dfxp-ls-sdh', 'simplesdh', 'nflx-cmisc', 'imsc1.1', 'BIF240', 'BIF320', 'heaac-2-dash', 'heaac-2hq-dash']);
-  const tracks = new Map(), sent = new Set(), asked = new Set(); let restore = null, lastMeta = '';
+  const tracks = new Map(), sent = new Set(), asked = new Set(); let restore = null, lastMeta = '', allowed = false; // the captions are not fetched before the person has agreed
   const str = JSON.stringify, prs = JSON.parse;
   const addVtt = (o, seen, depth) => {
     if (!o || typeof o !== 'object' || depth > 8 || seen.has(o)) return false; seen.add(o);
@@ -29,7 +29,7 @@
       const v = api().getVideoMetadataByVideoId?.(String(id))?.getCurrentVideo?.(); if (!v) return;
       const ep = !!v.isEpisodic?.(), meta = { id, title: v.getTitle(), season: ep ? +(v.getSeason?.()?._season?.seq || 1) : 0, episode: ep ? +v.getEpisodeNumber() : 0, year: +(v._video?.year || 0) };
       const s = str(meta); if (s !== lastMeta) { lastMeta = s; sent.delete(id); post({ type: 'title', meta }); }
-      if (sent.has(id)) return; const list = tracks.get(id); if (!list?.length) return; const t = pick(list);
+      if (!allowed || sent.has(id)) return; const list = tracks.get(id); if (!list?.length) return; const t = pick(list);
       if (t.url) {
         sent.add(id); if (restore) { const r = p.getTextTrackList().find(x => x.trackId === restore); if (r) p.setTextTrack(r); restore = null; }
         try { const r = await fetch(t.url); if (!r.ok) throw 0; post({ type: 'ref', id, lang: t.lang, vtt: await r.text() }); } catch { post({ type: 'noref', id }); }
@@ -39,5 +39,5 @@
       }
     } catch {}
   }, 700);
-  window.addEventListener('message', e => { if (e.source === window && e.data?.osubs_ask) { lastMeta = ''; } });
+  window.addEventListener('message', e => { if (e.source !== window) return; if (e.data?.osubs_ask) lastMeta = ''; if (typeof e.data?.osubs_allowed === 'boolean') allowed = e.data.osubs_allowed; });
 })();

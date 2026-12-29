@@ -1,5 +1,7 @@
+import { EXTRA, DEFAULT } from './edition.js';
 // Talks to the AI service. The default needs no account and no key: Kilo's gateway allows anonymous use of its free models.
 export const SERVICES = {
+  ...EXTRA,
   free: { name: 'Free AI (no account)', url: 'https://ai-gateway.kilo.ai/api/v1', fast: ['kilo-auto/small', 'kilo-auto/free', 'nvidia/nemotron-3.5-super-vl:free'], best: ['kilo-auto/free', 'kilo-auto/small', 'nvidia/nemotron-3.5-super-vl:free'] },
   gemini: { name: 'Google Gemini (your key)', url: 'https://generativelanguage.googleapis.com/v1beta/openai', key: true },
   groq: { name: 'Groq (your key)', url: 'https://api.groq.com/openai/v1', key: true },
@@ -7,7 +9,7 @@ export const SERVICES = {
   mistral: { name: 'Mistral (your key)', url: 'https://api.mistral.ai/v1', key: true },
   ollama: { name: 'Ollama on this computer', url: 'http://localhost:11434/v1' }
 };
-export const setModels = (fast, best) => { if (fast) SERVICES.free.fast = fast; if (best) SERVICES.free.best = best; };
+export const setModels = (fast, best) => { if (!SERVICES.free) return; if (fast) SERVICES.free.fast = fast; if (best) SERVICES.free.best = best; };
 export const origin = s => new URL(SERVICES[s].url).origin + '/*';
 const resting = new Map(); // model -> time when it may be tried again
 let limited = 0; // until when the free limit counts as used up
@@ -28,7 +30,7 @@ async function once(url, key, body, signal, onText) {
   } finally { clearTimeout(timer); clearTimeout(end); signal?.removeEventListener('abort', stop); }
 }
 export async function chat(cfg, { system, user, fast, signal, onText, check }) {
-  const s = SERVICES[cfg.service] || SERVICES.free, models = s[fast ? 'fast' : 'best'] || [cfg.model]; let last, poor;
+  const s = SERVICES[cfg.service] || SERVICES[DEFAULT], models = s[fast ? 'fast' : 'best'] || [cfg.model]; let last, poor;
   for (const model of models) {
     const id = s.url + model; if ((resting.get(id) || 0) > Date.now()) continue;
     try { const t = await once(s.url, s.key ? cfg.key : '', { model, stream: true, temperature: 0.2, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }, signal, onText); if (!check || check(t)) return t; poor = t; continue; } // answered, but not usefully: ask the next model

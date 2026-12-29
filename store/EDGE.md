@@ -1,46 +1,57 @@
-# Microsoft Edge Add-ons listing
-**Package:** `dist/subtongue-<version>.zip`  ·  **Logo:** `logo-300.png`  ·  **Small tile:** `promo-440x280.png`  ·  **Screenshots:** `screenshot-1.png` to `-3.png`
+# Microsoft Edge Add-ons listing (1.2.0)
+This package uses only Edge's own translator. It has no online service.
 
+**Package:** `dist/subtongue-1.2.0-edge-store.zip` (made with `EDGE=1.2.0 node build.mjs`)
+**Logo:** `store/logo-300.png`  ·  **Small tile:** `promo-440x280.png`  ·  **Screenshots (1280x800):** `store/edge/screenshot-1.png` to `-3.png`
 **Visibility:** Public  ·  **Markets:** all  ·  **Category:** Entertainment  ·  **Mature content:** no
-**Website and support:** https://github.com/supunsandeepa97/subtongue and its `/issues` page
+**Website:** https://sandeepagroup.us.ci/  ·  **Support:** https://github.com/supunsandeepa97/subtongue/issues
 
 ## Privacy page
-**Single purpose:** Translate the captions of the Netflix title being played into the viewer's language and show them on the picture.
+**Single purpose:** Translate the captions of the Netflix title being played and show them on the picture.
 
-**Permissions**
+**Permission reasons**
 - storage: keeps the viewer's settings and finished translations on their computer.
 - unlimitedStorage: finished translations of many titles can pass the normal storage limit.
-- Host, ai-gateway.kilo.ai: sends caption lines to be translated, only after the viewer presses "Agree and translate".
-- www.netflix.com (content scripts): reads the caption track of the title being played and shows the translation over the picture.
-- Optional hosts (Gemini, Groq, OpenRouter, Mistral, localhost): asked for only if the viewer chooses that AI service in Settings.
+- www.netflix.com (content scripts): reads the caption track of the title being played and shows the translation over the picture. It runs on no other site.
 
-**Remote code:** No. Once a day it downloads one text file from GitHub (language notes, names of AI models, a version number). It is checked, used as text, and never run.
-**Data collected:** website content (caption text and the title). Shared with the AI service the viewer uses, only to translate. Not sold, not used for advertising or credit decisions.
-**Privacy policy:** https://github.com/supunsandeepa97/subtongue/blob/main/PRIVACY.md
+**Remote code:** No.
+
+**Data use, tick one:** Website content (caption text and the title being played). It is read on the viewer's computer, translated there by Edge, and not sent anywhere.
+
+**Statements to certify**: not sold or passed to third parties; not used for anything unrelated to the single purpose; not used for creditworthiness or lending.
+
+**Privacy policy:** https://github.com/supunsandeepa97/subtongue/blob/main/PRIVACY-EDGE.md (must be public before sending)
 
 ## Store listing (English)
+**Short description (from the package):** Watch Netflix in your own language. Edge translates the captions on your computer. Free, open source, no account.
+
 **Description**
-Subtongue translates the captions of what you are watching on Netflix into the language you choose, and shows them on the picture.
+Subtongue shows the captions of what you are watching on Netflix in your own language, on the picture.
 
-- Over 140 languages, or type any other
-- Starts within seconds, then keeps translating ahead while you watch
-- Learns who is who first, so names and politeness stay the same
-- Shows the original line below if you like; change size, position and timing
-- Loads your own .srt or .zip file
-- No account and no key needed. You can use your own AI key if you prefer
+- Free, with no account and no payment
+- Private: Edge translates on your own computer, so captions are not sent anywhere
+- More than 100 languages, among them Arabic, Bangla, Chinese, French, German, Hindi, Indonesian, Japanese, Korean, Portuguese, Sinhala, Spanish, Tamil, Thai, Turkish and Urdu
+- See the original line below the translation, handy when you are learning a language
+- Change the text size, position and timing
+- Load your own .srt or .zip subtitle file
+- Open source
 
-Before anything is sent, Subtongue asks you. The captions and title go to an AI service to be translated; the free one may keep them to improve its services. You can stop this at any time with "Stop sending captions" in Settings.
+For a new language, Edge first downloads its language files. They can be about 200 MB, so it takes a minute or more. Keep watching with the original captions until it is ready.
 
-Translations are made by a machine and can contain mistakes. The free service is shared, has an hourly limit and can be busy at times.
+Good to know
+- You need Microsoft Edge 148 or later on a computer.
+- Translations are made by a machine and can contain mistakes. Jokes and sayings are sometimes translated word for word.
+- You need your own Netflix subscription. Subtongue does not unlock, download or copy video.
 
-You need your own Netflix subscription. Subtongue does not unlock, download or copy video. It is not made by, or connected with, Netflix. Netflix is a trademark of Netflix, Inc.
+Subtongue is not made by, or connected with, Netflix or Microsoft. Netflix is a trademark of Netflix, Inc. Microsoft Edge is a trademark of Microsoft.
 
-**Search terms:** subtitles, translate, captions, translation, foreign films, languages, subtitle translator
+**Search terms (7):** subtitles · captions · translate subtitles · subtitle translator · foreign films · dual subtitles · language learning
 
 ## Notes for certification
-No account is needed for Subtongue itself. To test it you need a Netflix subscription.
-1. Open netflix.com and play any title that has captions.
-2. In the Subtongue box at the top right, choose a language and press "Agree and translate". Nothing is sent before this.
-3. Translated lines appear within a few seconds. If the shared free AI has reached its limit, a message says so and the original captions stay on.
-4. To take permission back: Settings, "Stop sending captions".
-The source code is public: https://github.com/supunsandeepa97/subtongue
+Subtongue needs no account. To see it work you need a Netflix subscription.
+1. Open netflix.com and play a title with English captions.
+2. In the Subtongue box at the top right choose a language, for example Spanish, and press "Agree and translate". No captions are read before this.
+3. The first time, Edge downloads its language files. If a button "Download and translate" appears, press it. The box shows the progress.
+4. Translated lines appear over the picture. No network request carries captions.
+5. To take permission back: Settings, "Stop translating".
+Translation uses Edge's built-in Translator API (local.js). The source is public: https://github.com/supunsandeepa97/subtongue

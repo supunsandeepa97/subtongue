@@ -1,8 +1,9 @@
 (async () => {
-  const { parse } = await import(chrome.runtime.getURL('subs.js')), { units, line } = await import(chrome.runtime.getURL('units.js')), { list, nameOf, ownName, base } = await import(chrome.runtime.getURL('langs.js'));
+  const { parse } = await import(chrome.runtime.getURL('subs.js')), { units, line } = await import(chrome.runtime.getURL('units.js')), { list, nameOf, ownName, base, scriptTest } = await import(chrome.runtime.getURL('langs.js')), { LOCAL, DEFAULT, BUSY, NONE, ELSE, consent } = await import(chrome.runtime.getURL('edition.js')), engine = LOCAL && await import(chrome.runtime.getURL('local.js'));
   const APP = chrome.runtime.getManifest().name;
   const pref = Object.assign({ on: true, size: 1, bottom: 13, hideCC: true, dual: false, lang: '', other: '', agreed: false }, (await chrome.storage.local.get('pref')).pref);
   const savePref = () => chrome.storage.local.set({ pref });
+  let service = (await chrome.storage.local.get('ai')).ai?.service || DEFAULT, can = null; const local = () => service === 'browser';
   let job = null, lang = '', meta = null, ref = null, refDone = false, cur = null, off = 0, run = 0;
   const ask = m => chrome.runtime.sendMessage(m).catch(() => ({ error: 'The extension was updated. Refresh this page.' }));
 
@@ -11,7 +12,7 @@
   root.innerHTML = `<style>
     *{box-sizing:border-box} .t{position:absolute;left:5%;right:5%;text-align:center;white-space:pre-line;color:#fff;font:600 32px/1.35 system-ui,"Segoe UI","Noto Sans",system-ui,sans-serif;text-shadow:0 0 4px #000,0 0 6px #000,2px 2px 3px #000,-1px -1px 2px #000}
     .t.en{color:#ddd;font-weight:400} .t small{display:block;font-size:.62em;font-weight:400;color:#ddd}
-    select,input.x{width:100%;min-height:40px;border:1px solid #555;border-radius:5px;background:#2a2a2a;color:#fff;font:inherit;padding:0 10px} .c{border-bottom:1px solid #333;margin-bottom:12px;padding-bottom:12px} .c[hidden],.x[hidden]{display:none} .p button.go{background:#fff;color:#111;font-weight:600;width:100%;min-height:44px} .p button.go:hover{background:#ddd} .h{font-weight:600;font-size:16px;margin:0 0 8px} .q{color:#bbb;margin:10px 0} .lb{display:block;margin-bottom:6px}
+    select,input.x{width:100%;min-height:40px;border:1px solid #555;border-radius:5px;background:#2a2a2a;color:#fff;font:inherit;padding:0 10px} .c{border-bottom:1px solid #333;margin-bottom:12px;padding-bottom:12px} .c[hidden],.x[hidden]{display:none} .p button.go,.p button.get{background:#fff;color:#111;font-weight:600;width:100%;min-height:44px} .p button.go:hover,.p button.get:hover{background:#ddd} .h{font-weight:600;font-size:16px;margin:0 0 8px} .q{color:#bbb;margin:10px 0} .p button.get{margin-bottom:12px} .get[hidden]{display:none} .lb{display:block;margin-bottom:6px}
     .b{position:absolute;top:22px;right:110px;pointer-events:auto;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:#000a;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
     .b,.p{transition:opacity .15s}
     .p{color-scheme:dark;position:absolute;top:70px;right:40px;width:330px;max-height:calc(100% - 90px);overflow:auto;pointer-events:auto;background:#181818;color:#eee;border-radius:8px;padding:16px;font:14px/1.45 system-ui,sans-serif}
@@ -21,8 +22,8 @@
   </style><div class="t" dir="auto"></div><button class="b" aria-expanded="false">Subtitles</button>
   <div class="p" role="dialog" aria-label="Translated subtitles" hidden>
     <div class="c"><label class="lb" for="lang">Watch in</label><select id="lang" class="lang"></select><input class="x" placeholder="Type any language" aria-label="Other language" maxlength="40" hidden></div>
-    <div class="c first"><p class="h">Before you start</p><p class="q">The captions and title of what you watch are sent to a free AI service (Kilo, which passes them to AI companies) to be translated. They may keep them to improve their services. The service also sees your internet address, as any website does. You can use your own AI key instead in Settings.</p><button class="go">Agree and translate</button></div>
-    <p class="s" role="status"></p><p class="s n"></p><p class="s v" hidden><span></span> <a target="_blank" rel="noreferrer" href="https://github.com/supunsandeepa97/subtongue/releases/latest">Get it</a></p>
+    <div class="c first"><p class="h">Before you start</p><p class="q ask"></p><button class="go">Agree and translate</button></div>
+    <p class="s" role="status"></p><p class="s n"></p><button class="get" hidden>Download and translate</button><p class="s v" hidden><span></span> <a target="_blank" rel="noreferrer" href="https://github.com/supunsandeepa97/subtongue/releases/latest">Get it</a></p>
     <div class="w"><button class="ai">Translate</button><label class="f">Load .srt or .zip<input type="file" accept=".srt,.vtt,.zip"></label><button class="set">Settings</button></div>
     <label class="r">Show translation<input type="checkbox" class="on"></label><label class="r">Show original below it<input type="checkbox" class="dual"></label><label class="r">Hide Netflix captions<input type="checkbox" class="cc"></label>
     <div class="r"><span>Timing <b class="o"></b></span><span><button class="e">Earlier</button> <button class="l">Later</button></span></div>
@@ -31,14 +32,16 @@
   const $ = s => root.querySelector(s), txt = $('.t'), btn = $('.b'), pan = $('.p');
   const css = document.createElement('style'); css.textContent = 'html.osubs-hide-cc .player-timedtext,html.osubs-hide-cc .image-based-timed-text{opacity:0!important}'; document.documentElement.append(css);
 
-  const fresh = async () => { { const m = chrome.runtime.getManifest(); if (m.browser_specific_settings || m.update_url) return; } /* Firefox and browser stores (which add update_url) update it by themselves */ const v = (await chrome.storage.local.get('live')).live?.version || '0', [a, b] = [v, chrome.runtime.getManifest().version].map(x => x.split('.').reduce((n, y) => n * 1000 + +y, 0)); if (a > b) { $('.v span').textContent = `Version ${v} is ready.`; $('.v').hidden = false; } };
+  const fresh = async () => { { const m = chrome.runtime.getManifest(); if (m.browser_specific_settings || m.update_url) return; } /* packages that the browser updates by itself */ const v = (await chrome.storage.local.get('live')).live?.version || '0', [a, b] = [v, chrome.runtime.getManifest().version].map(x => x.split('.').reduce((n, y) => n * 1000 + +y, 0)); if (a > b) { $('.v span').textContent = `Version ${v} is ready.`; $('.v').hidden = false; } };
   const say = s => { $('.s').textContent = s; };
   const ready = () => !!cur?.machine && cur.cues.every(c => c[2]);
   // The chosen language: a code from the list, or a name typed by hand.
   const target = () => pref.lang === 'other' ? (pref.other ? { code: '', name: pref.other, key: 'x-' + pref.other.toLowerCase() } : null) : pref.lang ? { code: pref.lang, name: nameOf(pref.lang), key: pref.lang } : null;
   const sel = $('.lang'), guess = navigator.languages.map(base).find(l => l && l !== 'en'); sel.append(new Option('Choose a language…', ''), ...list().map(l => new Option(l.label, l.code)), new Option('Another language…', 'other'));
+  // With the browser's own translator, only the languages it knows are offered.
+  const offer = async () => { if (!LOCAL) return; if (local() && !engine.here()) { can = null; return say(NONE); } can = local() ? await engine.known(list().map(l => l.code)) : null; for (const o of sel.options) o.hidden = o.disabled = !!can && !!o.value && !can.has(o.value); refresh(); };
   if (!pref.lang && guess && [...sel.options].some(o => o.value === guess)) pref.lang = guess;
-  const refresh = () => { sel.value = pref.lang; $('.x').hidden = pref.lang !== 'other'; if (root.activeElement !== $('.x')) $('.x').value = pref.other; $('.first').hidden = pref.agreed; $('.go').disabled = !target(); $('.w').hidden = !pref.agreed; $('.dual').checked = pref.dual; btn.textContent = pref.lang && pref.lang !== 'other' ? ownName(pref.lang) : pref.other || 'Subtitles'; $('.on').checked = pref.on; $('.cc').checked = pref.hideCC; $('.ai').textContent = job ? 'Stop' : ready() ? 'Translate again' : 'Translate'; $('.ai').disabled = !job && !(ref?.length && target()); $('.n').textContent = !meta ? '' : ref?.length ? `Netflix captions: ${ref.length} lines (${lang})` : refDone ? 'Netflix captions: none' : 'Netflix captions: waiting…'; $('.o').textContent = off ? (off > 0 ? '+' : '') + off.toFixed(2) + 's' : ''; txt.style.bottom = pref.bottom + '%'; hideCC(); };
+  const refresh = () => { $('.ask').textContent = consent(service); if (!job?.need) $('.get').hidden = true; sel.value = pref.lang; $('.x').hidden = pref.lang !== 'other'; if (root.activeElement !== $('.x')) $('.x').value = pref.other; $('.first').hidden = pref.agreed; $('.go').disabled = !target(); $('.w').hidden = !pref.agreed && !(local() && !engine.here()); $('.dual').checked = pref.dual; btn.textContent = pref.lang && pref.lang !== 'other' ? ownName(pref.lang) : pref.other || 'Subtitles'; $('.on').checked = pref.on; $('.cc').checked = pref.hideCC; $('.ai').textContent = job ? 'Stop' : ready() ? 'Translate again' : 'Translate'; $('.ai').disabled = !job && !(ref?.length && target()); $('.n').textContent = !meta || !pref.agreed ? '' : ref?.length ? `Netflix captions: ${ref.length} lines (${lang})` : refDone ? 'Netflix captions: none' : 'Netflix captions: waiting…'; $('.o').textContent = off ? (off > 0 ? '+' : '') + off.toFixed(2) + 's' : ''; txt.style.bottom = pref.bottom + '%'; hideCC(); };
   const hideCC = () => document.documentElement.classList.toggle('osubs-hide-cc', !!(cur && pref.on && pref.hideCC));
   const offKey = () => 'o' + meta?.id;
   const setOff = v => { off = Math.round(v * 100) / 100; if (meta) chrome.storage.local.set({ [offKey()]: off }); refresh(); };
@@ -57,7 +60,7 @@
     const mine = cur = track(u, j.done), total = () => Object.keys(j.done).length, at = () => video()?.currentTime || 0;
     j.save = () => { if (total()) chrome.storage.local.set({ [key]: { n: u.length, from: lang, done: j.done, names: j.names, guide: j.guide } }); };
     const keep = () => { j.saver ??= setTimeout(() => { j.saver = null; j.save(); }, 800); }, tail = () => ` (${total()} of ${u.length} lines, machine translation)`;
-    j.status = () => { if (j.until > Date.now()) return say(j.limit ? `The free limit for your internet connection is used up for now. It carries on by itself, next try in ${Math.ceil((j.until - Date.now()) / 60000)} min. To avoid waiting, add your own free key in Settings.` + tail() : `The free AI is busy. Trying again in ${Math.ceil((j.until - Date.now()) / 1000)} s; the original captions stay on.` + tail());
+    j.status = () => { if (j.until > Date.now()) return say(j.limit ? `The free limit for your internet connection is used up for now. It carries on by itself, next try in ${Math.ceil((j.until - Date.now()) / 60000)} min. To avoid waiting, add your own free key in Settings.` + tail() : `${BUSY} Trying again in ${Math.ceil((j.until - Date.now()) / 1000)} s; the original captions stay on.` + tail());
       const n = u.findIndex((x, i) => x[1] > at() && !(i in j.done) && ((j.tries[i] || 0) < 3 || j.busy.has(i))), end = n < 0 ? u[u.length - 1][1] : u[n][0];
       say((n >= 0 && end <= at() + 1 ? 'Translating this scene. The original shows until it is ready, so keep watching.' : `Playing in ${to.name}, ready up to ${clock(end)}. The rest is translated while you watch.`) + tail()); };
     const open = () => { j.port = chrome.runtime.connect({ name: 'translate' }); j.port.onMessage.addListener(got); j.port.onDisconnect.addListener(() => { if (job === j) { j.busy.clear(); j.asking = false; j.port = null; j.until = Math.max(j.until, Date.now() + 3000); } }); };
@@ -84,12 +87,35 @@
       if (total() === u.length) { stop(); return show(mine); } j.status(); next();
     };
     if (total() === u.length) { j.port = { disconnect() {} }; return show(mine); }
+    if (local()) return onDevice(j, u, mine, to, total, at, keep);
     j.timer = setInterval(() => { next(); if (job === j) { if (++j.ticks % 15 === 0) try { j.port?.postMessage({ ping: 1 }); } catch {} j.status(); } }, 1000); next(); j.status(); refresh();
+  }
+
+  // The browser's own translator: one line at a time, always the nearest one still missing, up to half an hour ahead.
+  async function onDevice(j, u, mine, to, total, at, keep) {
+    j.port = { disconnect() {} }; const live = () => job === j, halt = s => { if (!live()) return; stop(); if (!total() && cur === mine) cur = null; say(s); refresh(); }, tail = () => ` (${total()} of ${u.length} lines, translated on this computer)`;
+    if (!engine.here()) return halt(NONE);
+    say('Getting the translator ready…'); refresh(); const p = to.code && await engine.pair(lang, to.code); if (!live()) return; if (!p) return halt(`This browser cannot translate these captions into ${to.name}. Choose another language${ELSE}.`);
+    let t, moved = Date.now(); const slow = setInterval(() => { if (!live() || j.need) return clearInterval(slow); if (Date.now() - moved > 45000) say('Still waiting for your browser to fetch the language files. Check your internet connection and free disk space. If nothing changes, close the browser and open it again. The original captions stay on.'); }, 1000);
+    try { t = await engine.translator(p, x => { moved = Date.now(); if (live()) say(x < 1 ? `Downloading the language files, first time only: ${Math.floor(x * 100)}%. Keep watching with the original captions.` : 'Getting the translator ready…'); }); }
+    catch (e) {
+      if (!live()) return; if (e.name !== 'NotAllowedError') return halt('Your browser could not start its translator on this computer. Check your internet connection and free disk space, then press Translate.' + (ELSE && ' If it still fails' + ELSE.replace(' or', '') + '.'));
+      j.need = true; say(`${to.name} needs a one-time download by your browser.`); $('.get').hidden = false; pan.hidden = false; btn.setAttribute('aria-expanded', 'true'); wake(); return refresh();
+    }
+    finally { clearInterval(slow); }
+    if (!live()) return; refresh(); const good = scriptTest(to.code), bad = new Set(); let fails = 0;
+    for (;;) {
+      if (!chrome.runtime?.id) return stop(); const now = at() - 1, near = u.findIndex((x, i) => x[1] >= now && x[0] < now + AHEAD && !(i in j.done) && !bad.has(i));
+      const end = near < 0 ? u.findLast(x => x[0] < now + AHEAD)?.[1] ?? 0 : u[near][0]; say((near >= 0 && end <= now + 2 ? 'Translating this scene. The original shows until it is ready, so keep watching.' : `Playing in ${to.name}, ready up to ${clock(end)}. The rest is translated while you watch.`) + tail());
+      if (near < 0) { if (total() + bad.size >= u.length) { stop(); show(mine); if (bad.size) say(`Done. ${bad.size} of ${u.length} lines could not be translated and stay in the original.`); return; } await new Promise(r => setTimeout(r, 1000)); if (!live()) return; continue; }
+      try { const s = await engine.say(t, u[near][2]); if (!live()) return; fails = 0; if (s && good(s, u[near][2])) { j.done[near] = s; mine.cues[near][2] = br(s); keep(); } else bad.add(near); }
+      catch { if (!live()) return; bad.add(near); if (++fails > 4) return halt('The browser\'s translator stopped. Press Translate to go on.'); }
+    }
   }
 
   async function start() {
     const my = ++run, m = meta; off = (await chrome.storage.local.get('o' + m.id))['o' + m.id] || 0; const f = (await chrome.storage.local.get('f' + m.id))['f' + m.id]; if (my !== run) return;
-    if (!pref.agreed) { say(''); pan.hidden = false; btn.setAttribute('aria-expanded', 'true'); wake(); return refresh(); }
+    if (!pref.agreed) { say(local() && !engine.here() ? NONE : ''); pan.hidden = false; btn.setAttribute('aria-expanded', 'true'); wake(); return refresh(); }
     if (f) return show(f); if (!target()) { say('Choose a language to start.'); return refresh(); }
     say('Reading the captions…'); refresh(); for (let i = 0; i < 80 && !refDone; i++) { await new Promise(r => setTimeout(r, 250)); if (my !== run) return; } translate();
   }
@@ -100,7 +126,7 @@
     else if (d.type === 'ref' && d.id === meta?.id && !refDone) { ref = parse(String(d.vtt)); lang = String(d.lang || '?').slice(0, 12); refDone = true; refresh(); }
     else if (d.type === 'noref' && d.id === meta?.id) { refDone = true; refresh(); }
   });
-  window.postMessage({ osubs_ask: 1 }, location.origin);
+  const allow = () => window.postMessage({ osubs_allowed: pref.agreed }, location.origin); allow(); window.postMessage({ osubs_ask: 1 }, location.origin);
 
   addEventListener('pagehide', () => job?.save());
   btn.onclick = () => { pan.hidden = !pan.hidden; fresh(); btn.setAttribute('aria-expanded', String(!pan.hidden)); };
@@ -111,8 +137,11 @@
     const r = await ask({ do: 'file', meta: m, ref, data, name: f.name, lang: target()?.code }); if (my !== run) return; if (r.error) return say(r.error); setOff(0); show(r.best);
   };
   $('.ai').onclick = async () => { if (job) { stop(); say('Translation stopped. Finished lines stay on.'); return refresh(); } run++; const again = ready(); await chrome.storage.local.remove(['f' + meta.id, ...(again ? [store()] : [])]); translate(); };
-  chrome.storage.onChanged.addListener(c => { if (pref.agreed && c.pref?.newValue?.agreed === false) { pref.agreed = false; stop(); say(''); refresh(); } }); // permission taken back in Settings
-  $('.go').onclick = () => { pref.agreed = true; savePref(); refresh(); start(); };
+  chrome.storage.onChanged.addListener(c => { if (pref.agreed && c.pref?.newValue?.agreed === false) { pref.agreed = false; allow(); stop(); say(''); refresh(); } }); // permission taken back in Settings
+  $('.get').onclick = () => { $('.get').hidden = true; translate(); };
+  if (LOCAL) chrome.storage.onChanged.addListener(c => { const s = c.ai?.newValue?.service; if (!s || s === service) return; service = s; stop(); if (cur?.machine) cur = null; offer(); if (meta && !(cur && !cur.machine)) start(); }); // another service chosen in Settings
+  // The click also lets the browser fetch its language files; nearly all titles have English captions, and other languages go through English too.
+  $('.go').onclick = () => { if (local() && target()?.code) engine.pair('en', target().code).then(p => p && engine.translator(p)).catch(() => {}); pref.agreed = true; allow(); savePref(); refresh(); start(); };
   const pickLang = () => { savePref(); stop(); if (cur?.machine) cur = null; refresh(); if (meta && pref.agreed && !(cur && !cur.machine)) start(); };
   sel.onchange = () => { pref.lang = sel.value; pickLang(); if (pref.lang === 'other') $('.x').focus(); }; $('.x').onchange = e => { pref.other = e.target.value.replace(/[^\p{L}\p{M}\p{N} ()'-]/gu, '').trim(); pickLang(); };
   $('.set').onclick = () => ask({ do: 'options' }); $('.dual').onchange = e => { pref.dual = e.target.checked; savePref(); refresh(); };
@@ -139,5 +168,5 @@
     if (out + '\0' + sub !== last) { last = out + '\0' + sub; txt.lang = en ? lang : pref.lang === 'other' ? '' : pref.lang; txt.textContent = out; if (sub) { const e = document.createElement('small'); e.dir = 'auto'; e.lang = lang; e.textContent = sub; txt.append(e); } }
     const fs = Math.max(18, Math.min(innerHeight * 0.045, innerWidth * 0.03)) * pref.size; if (fs !== lastFs) { lastFs = fs; txt.style.fontSize = fs + 'px'; }
   };
-  refresh(); tick();
+  refresh(); tick(); offer();
 })();

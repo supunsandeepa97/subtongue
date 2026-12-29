@@ -3,8 +3,9 @@ import { unzip, decode, parse, isEpisode } from './subs.js';
 import { accept, scriptTest } from './langs.js';
 import { chat, SERVICES } from './ai.js';
 import { rules, guideRules, guideText, readGuide, batchText } from './prompts.js';
+import { DEFAULT, LOCAL } from './edition.js';
 import { loaded, check } from './live.js';
-const GOOD = 0.5, config = async () => (await loaded, { service: 'free', ...(await chrome.storage.local.get('ai')).ai });
+const GOOD = 0.5, config = async () => (await loaded, { service: DEFAULT, ...(await chrome.storage.local.get('ai')).ai });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 function fit(cues, ref) {
@@ -22,7 +23,7 @@ const actions = {
     await chrome.storage.local.set({ ['f' + meta.id]: best }); return { best };
   },
   async options() { await chrome.runtime.openOptionsPage(); return {}; },
-  async test({ ai }) { const t = await chat({ service: 'free', ...ai }, { system: rules('Spanish', 'es'), user: 'Translate:\n1|Good morning.', fast: true, check: x => accept(x, [[1, 'Good morning.']], 'es', true)[1] }); const text = accept(t, [[1, 'Good morning.']], 'es', true)[1]; return text ? { text } : { error: 'This model did not follow the format. Try another model.' }; }
+  async test({ ai }) { const t = await chat({ service: DEFAULT, ...ai }, { system: rules('Spanish', 'es'), user: 'Translate:\n1|Good morning.', fast: true, check: x => accept(x, [[1, 'Good morning.']], 'es', true)[1] }); const text = accept(t, [[1, 'Good morning.']], 'es', true)[1]; return text ? { text } : { error: 'This model did not follow the format. Try another model.' }; }
 };
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !Object.hasOwn(actions, m?.do)) return;
@@ -32,7 +33,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
 // One open port per playing title. Each message is one batch of lines, or the whole script for the character guide.
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'translate' || port.sender?.id !== chrome.runtime.id) return;
-  const c = new AbortController(), post = m => { try { port.postMessage(m); } catch {} }; port.onDisconnect.addListener(() => c.abort()); check(); // only runs once the person has agreed and a title plays
+  const c = new AbortController(), post = m => { try { port.postMessage(m); } catch {} }; port.onDisconnect.addListener(() => c.abort()); if (!LOCAL) check(); // only runs once the person has agreed and a title plays
   port.onMessage.addListener(async m => {
     if (m.ping) return; const cfg = await config();
     try {

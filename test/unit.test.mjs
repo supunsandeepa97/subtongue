@@ -20,3 +20,8 @@ test('live file: only the expected text is taken', async () => {
   const c = clean({ version: '1.2.0', fast: ['a/b:free'], best: ['bad name'], guides: { si: 'ok', '<b>': 'no', fr: 5, de: 'x'.repeat(5000) }, url: 'https://evil.example' }); assert.deepEqual(c, { version: '1.2.0', guides: { si: 'ok' }, fast: ['a/b:free'], best: null });
   const f = JSON.parse(fs.readFileSync(new URL('../live.json', import.meta.url))), k = clean(f); assert.equal(Object.keys(k.guides).length, Object.keys(f.guides).length); assert.ok(k.fast && k.best);
 });
+test('built-in translator: broken Sinhala words are joined, real gaps stay', async () => {
+  const { join } = await import('../store/chrome/local.js'), J = '\u200d';
+  for (const [a, b] of [['වෛද් යතුමනි', `වෛද්${J}යතුමනි`], ['ශ් රී ලංකාවේය', `ශ්${J}රී ලංකාවේය`], ['ඔහු ක් රිකට් ක් රීඩා කරයි', `ඔහු ක්${J}රිකට් ක්${J}රීඩා කරයි`], ['ඉංග් රීසි සහ ප් රංශ', `ඉංග්${J}රීසි සහ ප්${J}රංශ`], ['වෛද්ය අවශ් යයි', `වෛද්${J}ය අවශ්${J}යයි`], ['සත් ය', `සත්${J}ය`]]) assert.equal(join(a), b);
+  for (const x of ['මමත් යනවා.', 'පොතක් රැගෙන', 'දෙන්නෙක් රෑට', 'පිරිසත් යනවා', 'බස් රථය', 'Hello there', 'வணக்கம் ராஜா', 'वह श्रीलंका में', `ශ්${J}රී`]) assert.equal(join(x), x);
+});
