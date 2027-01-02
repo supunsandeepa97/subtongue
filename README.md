@@ -6,14 +6,14 @@ Watch Netflix in your own language. Subtongue reads the captions Netflix already
 - Over 140 languages in the list, or type any other
 - Starts within seconds; the rest is translated while you watch, about 20 minutes ahead
 - Reads the whole script first to learn who is who, so names and politeness stay the same
-- Show the original line below, change size, position and timing, or load your own `.srt` / `.zip`
+- Dual subtitles: show the original line below yours, change size, position and timing, or load your own `.srt` / `.zip`
 - Finished lines are saved only on your computer
 
 ![Subtongue on the picture, with its panel open](store/screenshot-1.png)
 
 ## Install
 ### Firefox (140 or newer, on a computer)
-Open [this link](https://github.com/supunsandeepa97/subtongue/releases/latest/download/subtongue-firefox.xpi) in Firefox and choose **Continue to Installation**, then **Add**. It updates by itself.
+Open [Subtongue in Mozilla's add-on store](https://addons.mozilla.org/firefox/addon/subtongue/?utm_source=github.com&utm_medium=readme), press **Add to Firefox**, then **Add**. It updates by itself.
 
 ### Chrome, Brave, Edge, Opera, Vivaldi
 1. Download `subtongue-1.1.1.zip` from [Releases](../../releases/latest) and unzip it to a folder you will keep.
